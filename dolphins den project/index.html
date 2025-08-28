@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dolpine's DEN — Hotel Booking UI (Tailwind + Semantic HTML)</title>
+
+    <!-- TailwindCSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      /* Tailwind config: enable class-based dark mode and a few useful shades */
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            boxShadow: {
+              'soft': '0 8px 30px rgba(0,0,0,.08)'
+            }
+          }
+        }
+      }
+    </script>
+
+    <style>
+      /* Use :where() to keep specificity low for focus rings */
+      :where(button, a, input, select, summary) {
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+
+  <!-- Toggle dark mode by adding/removing 'dark' on <html> using the moon button in the navbar -->
+  <body class="min-h-screen bg-white text-gray-900 antialiased dark:bg-gray-900 dark:text-white">
+    <!-- ============ NAVBAR (STICKY) ============ -->
+    <header class="sticky top-0 z-50 border-b bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/60 dark:border-gray-800 dark:bg-gray-900/80">
+      <nav class="container mx-auto px-4">
+        <div class="flex h-16 items-center justify-between">
+          <!-- Left: Logo -->
+          <a href="#" class="flex items-center gap-2" aria-label="StayEase Home">
+            <svg width="28" height="28" viewBox="0 0 24 24" class="shrink-0">
+              <path d="M4 10.5 12 3l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" class="fill-gray-900 dark:fill-white"/>
+            </svg>
+            <span class="font-semibold tracking-tight">Dolpine's DEN</span>
+          </a>
+
+          <!-- Center: Nav links (desktop) -->
+          <ul class="hidden items-center gap-6 md:flex" role="menubar" aria-label="Primary">
+            <li role="none"><a role="menuitem" class="hover:opacity-80" href="#home">Home</a></li>
+            <li role="none"><a role="menuitem" class="hover:opacity-80" href="#hotels">Hotels</a></li>
+            <li role="none"><a role="menuitem" class="hover:opacity-80" href="#about">About</a></li>
+            <li role="none"><a role="menuitem" class="hover:opacity-80" href="#contact">Contact</a></li>
+          </ul>
+
+          <!-- Right: Auth + Controls -->
+          <div class="hidden items-center gap-3 md:flex">
+            <button id="openLogin" class="rounded-xl border px-4 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800" aria-haspopup="dialog" aria-controls="authModal">
+              Log in
+            </button>
+            <button id="openSignup" class="rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 dark:bg-white dark:text-gray-900" aria-haspopup="dialog" aria-controls="authModal">
+              Sign up
+            </button>
+
+            <!-- Dark mode toggle -->
+            <button id="themeToggle" class="rounded-xl p-2 transition hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Toggle dark mode">
+              <svg id="themeIcon" xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Mobile: hamburger -->
+          <button id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" class="rounded-xl p-2 md:hidden hover:bg-gray-100 dark:hover:bg-gray-800">
+            <svg class="size-6" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <!-- Mobile menu panel -->
+        <div id="mobileMenu" class="hidden border-t py-3 md:hidden dark:border-gray-800">
+          <div class="flex items-center gap-2 py-2">
+            <button id="openLoginMobile" class="w-full rounded-xl border px-4 py-2 text-sm font-medium dark:border-gray-700">Log in</button>
+            <button id="openSignupMobile" class="w-full rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white dark:bg-white dark:text-gray-900">Sign up</button>
+            <button id="themeToggleMobile" class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Toggle dark mode (mobile)">
+              <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/></svg>
+            </button>
+          </div>
+          <ul class="grid gap-2" aria-label="Mobile Navigation">
+            <li><a class="block rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#home">Home</a></li>
+            <li><a class="block rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#hotels">Hotels</a></li>
+            <li><a class="block rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#about">About</a></li>
+            <li><a class="block rounded-lg px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#contact">Contact</a></li>
+          </ul>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <!-- ============ HERO / SEARCH BAR SECTION ============ -->
+      <section class="relative">
+        <!-- Optional background image -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 h-[300px] bg-[url('https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center dark:opacity-60"></div>
+
+        <div class="container mx-auto px-4">
+          <div class="py-10 lg:py-12">
+            <h1 class="mb-4 text-balance text-3xl font-bold tracking-tight text-white drop-shadow md:text-4xl">
+              Find stays you’ll love
+            </h1>
+            <p class="mb-6 max-w-2xl text-white/90">
+              Compare prices, explore amenities, and book instantly—just like OYO, crafted with Tailwind.
+            </p>
+
+            <!-- Search Bar Card -->
+            <form id="searchForm" class="grid gap-3 rounded-2xl bg-white p-3 shadow-soft ring-1 ring-gray-200/70 backdrop-blur-md md:grid-cols-12 md:items-center md:gap-2 md:p-4 dark:bg-gray-900/90 dark:ring-gray-800" role="search" aria-label="Hotel search">
+              <!-- Location -->
+              <label class="md:col-span-4">
+                <span class="sr-only">Location</span>
+                <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
+                  <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z"/></svg>
+                  <input type="text" name="location" placeholder="Enter city, area or hotel" required
+                         class="w-full bg-transparent placeholder:text-gray-400 focus:outline-none" />
+                </div>
+              </label>
+
+              <!-- Check-in -->
+              <label class="md:col-span-2">
+                <span class="sr-only">Check-in</span>
+                <input type="date" name="checkin" required
+                       class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800" />
+              </label>
+
+              <!-- Check-out -->
+              <label class="md:col-span-2">
+                <span class="sr-only">Check-out</span>
+                <input type="date" name="checkout" required
+                       class="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800" />
+              </label>
+
+              <!-- Guests -->
+              <label class="md:col-span-2">
+                <span class="sr-only">Guests</span>
+                <select name="guests" class="w-full appearance-none rounded-xl border border-gray-200 bg-white px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
+                  <option value="1">1 Adult • 0 Kids</option>
+                  <option value="2">2 Adults • 0 Kids</option>
+                  <option value="2+1">2 Adults • 1 Kid</option>
+                  <option value="2+2">2 Adults • 2 Kids</option>
+                  <option value="3+2">3 Adults • 2 Kids</option>
+                </select>
+              </label>
+
+              <!-- Search CTA -->
+              <div class="md:col-span-2">
+                <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2 font-semibold text-white transition hover:scale-[1.01] hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500">
+                  <svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12Zm8.32 14.91-3.3-3.3a8 8 0 1 0-1.41 1.41l3.3 3.3a1 1 0 0 0 1.41-1.41Z"/></svg>
+                  Search
+                </button>
+              </div>
+            </form>
+
+            <!-- Active filter chips (hidden until filters applied) -->
+            <div id="activeChips" class="mt-3 hidden flex-wrap gap-2 md:flex" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LAYOUT: SIDEBAR + LISTINGS ============ -->
+      <section id="hotels" class="py-8">
+        <div class="container mx-auto grid grid-cols-1 gap-6 px-4 lg:grid-cols-12">
+          <!-- Sidebar (desktop) / Drawer trigger (mobile) -->
+          <aside class="lg:col-span-3">
+            <!-- Mobile filter button -->
+            <div class="mb-4 lg:hidden">
+              <button id="openFilters" class="flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 font-medium dark:border-gray-700">
+                <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18v2H3zm4 6h10v2H7zm-2 6h14v2H5z"/></svg>
+                Filters
+              </button>
+            </div>
+
+            <!-- Sidebar card -->
+            <div id="sidebar" class="sticky top-20 hidden max-h-[80vh] space-y-6 overflow-y-auto rounded-2xl border p-4 lg:block dark:border-gray-800">
+              <h2 class="text-lg font-semibold">Filters</h2>
+
+              <!-- Price -->
+              <section aria-labelledby="price-label">
+                <h3 id="price-label" class="mb-2 text-sm font-medium">Price Range (₹/night)</h3>
+                <div class="flex items-center gap-3">
+                  <input id="priceRange" type="range" min="500" max="10000" value="3000" step="100"
+                         class="w-full accent-red-600" />
+                  <output id="priceValue" class="w-20 rounded-lg border px-2 py-1 text-center text-sm dark:border-gray-700">₹3000</output>
+                </div>
+              </section>
+
+              <!-- Stars -->
+              <section aria-labelledby="star-label">
+                <h3 id="star-label" class="mb-2 text-sm font-medium">Star Rating</h3>
+                <ul class="space-y-1" role="group" aria-label="Star rating">
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="5" data-chip="5★"/><span>5 Stars</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="4" data-chip="4★"/><span>4 Stars</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="3" data-chip="3★"/><span>3 Stars</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="2" data-chip="2★"/><span>2 Stars</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="1" data-chip="1★"/><span>1 Star</span></label></li>
+                </ul>
+              </section>
+
+              <!-- Room type -->
+              <section aria-labelledby="room-label">
+                <h3 id="room-label" class="mb-2 text-sm font-medium">Room Type</h3>
+                <ul class="space-y-1" role="group" aria-label="Room type">
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Single" data-chip="Single"/><span>Single</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Double" data-chip="Double"/><span>Double</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Deluxe" data-chip="Deluxe"/><span>Deluxe</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Suite" data-chip="Suite"/><span>Suite</span></label></li>
+                </ul>
+              </section>
+
+              <!-- Amenities -->
+              <section aria-labelledby="amenities-label">
+                <h3 id="amenities-label" class="mb-2 text-sm font-medium">Amenities</h3>
+                <ul class="grid grid-cols-2 gap-2" role="group" aria-label="Amenities">
+                  <!-- Each amenity gets data-chip to render as an active filter chip -->
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="WiFi" data-chip="WiFi"/><span>WiFi</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Pool" data-chip="Pool"/><span>Pool</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="AC" data-chip="AC"/><span>AC</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Gym" data-chip="Gym"/><span>Gym</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Parking" data-chip="Parking"/><span>Parking</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Restaurant" data-chip="Restaurant"/><span>Restaurant</span></label></li>
+                  <li><label class="flex items-center gap-2"><input type="checkbox" class="size-4 rounded border-gray-300 dark:border-gray-700" value="Pet-friendly" data-chip="Pet-friendly"/><span>Pet-friendly</span></label></li>
+                </ul>
+              </section>
+
+              <div class="pt-2">
+                <button id="clearFilters" class="w-full rounded-xl border px-4 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">
+                  Clear all
+                </button>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Drawer (mobile filters) -->
+          <div id="drawer" class="fixed inset-0 z-50 hidden">
+            <div class="absolute inset-0 bg-black/40" aria-hidden="true"></div>
+            <div class="absolute bottom-0 left-0 right-0 max-h-[85vh] rounded-t-2xl border bg-white p-4 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-lg font-semibold">Filters</h2>
+                <button id="closeDrawer" class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800" aria-label="Close filter drawer">
+                  <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5l12.2 12.2-1.4 1.4L5 6.4z"/><path d="M18.6 5L6.4 17.2l-1.4-1.4L17.2 3.6z"/></svg>
+                </button>
+              </div>
+              <!-- Clone of sidebar contents (kept simple for demo) -->
+              <div class="space-y-6 overflow-y-auto">
+                <div class="flex items-center gap-3">
+                  <input id="mPriceRange" type="range" min="500" max="10000" value="3000" step="100" class="w-full accent-red-600">
+                  <output id="mPriceValue" class="w-20 rounded-lg border px-2 py-1 text-center text-sm dark:border-gray-700">₹3000</output>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-2"><input type="checkbox" value="5" data-chip="5★" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>5★</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="4" data-chip="4★" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>4★</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="3" data-chip="3★" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>3★</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="2" data-chip="2★" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>2★</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="1" data-chip="1★" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>1★</span></label>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex items-center gap-2"><input type="checkbox" value="WiFi" data-chip="WiFi" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>WiFi</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="Pool" data-chip="Pool" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>Pool</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="AC" data-chip="AC" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>AC</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="Gym" data-chip="Gym" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>Gym</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="Parking" data-chip="Parking" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>Parking</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="Restaurant" data-chip="Restaurant" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>Restaurant</span></label>
+                  <label class="flex items-center gap-2"><input type="checkbox" value="Pet-friendly" data-chip="Pet-friendly" class="size-4 rounded border-gray-300 dark:border-gray-700"><span>Pet-friendly</span></label>
+                </div>
+                <div class="flex gap-2">
+                  <button class="w-full rounded-xl border px-4 py-2 dark:border-gray-700" id="clearDrawerFilters">Clear</button>
+                  <button class="w-full rounded-xl bg-red-600 px-4 py-2 font-semibold text-white" id="applyDrawer">Apply</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Listings -->
+          <section class="lg:col-span-9">
+            <!-- Skeleton loader (visible briefly on first load) -->
+            <div id="skeletonGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- 4 skeleton cards -->
+              <template id="skeletonTpl">
+                <article class="overflow-hidden rounded-2xl border shadow-sm dark:border-gray-800">
+                  <div class="h-40 animate-pulse bg-gray-200 dark:bg-gray-800"></div>
+                  <div class="space-y-3 p-4">
+                    <div class="h-5 w-2/3 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+                    <div class="h-4 w-1/2 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+                    <div class="h-4 w-1/3 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+                    <div class="flex gap-2">
+                      <div class="h-8 w-24 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+                      <div class="h-8 w-24 animate-pulse rounded bg-gray-200 dark:bg-gray-800"></div>
+                    </div>
+                  </div>
+                </article>
+              </template>
+            </div>
+
+            <!-- Hotel grid -->
+            <div id="hotelGrid" class="mt-0 hidden grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <!-- === HOTEL CARD TEMPLATE (repeat cards as needed) === -->
+              <article class="group relative overflow-hidden rounded-2xl border shadow-sm transition duration-200 hover:-translate-y-[1px] hover:shadow-lg dark:border-gray-800">
+                <!-- Optional discount badge -->
+                <div class="absolute left-3 top-3 z-10 rounded-full bg-emerald-600/95 px-2.5 py-1 text-xs font-semibold text-white shadow">20% OFF</div>
+
+                <figure class="relative h-44 w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=2070&auto=format&fit=crop" alt="Hotel exterior" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                  <!-- Example 'Sold Out' overlay (hidden by default) -->
+                  <figcaption class="pointer-events-none absolute inset-0 hidden place-items-center bg-black/50 text-white backdrop-blur-sm">Sold Out</figcaption>
+                </figure>
+
+                <div class="grid gap-2 p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <header>
+                      <h3 class="text-base font-semibold leading-tight">Urban Retreat Residency</h3>
+                      <p class="text-sm text-gray-600 dark:text-gray-300">Connaught Place, New Delhi</p>
+                    </header>
+                    <!-- Stars -->
+                    <div class="flex items-center gap-0.5" aria-label="4 star rating">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4 opacity-30" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Deluxe</span>
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Free Cancellation</span>
+                  </div>
+
+                  <!-- Amenity icons -->
+                  <ul class="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300" aria-label="Amenities">
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14v2H5zm0 4h10v2H5zm0 4h14v2H5z"/></svg> WiFi
+                    </li>
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM2 20h20v2H2z"/></svg> AC
+                    </li>
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3h14v2H5zM6 7h12l-1 13H7z"/></svg> Parking
+                    </li>
+                  </ul>
+
+                  <!-- Price + CTAs -->
+                  <div class="mt-1 flex items-end justify-between">
+                    <div>
+                      <div class="text-xs text-gray-500 line-through dark:text-gray-400">₹4,999</div>
+                      <div class="text-lg font-bold">₹3,999 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">/ night</span></div>
+                    </div>
+                    <div class="flex gap-2">
+                      <a href="#" class="rounded-xl border px-3 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">View Details</a>
+                      <button class="bookNow rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700 focus-visible:ring-2 focus-visible:ring-red-500">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Second card (different image/text for variety) -->
+              <article class="group overflow-hidden rounded-2xl border shadow-sm transition duration-200 hover:-translate-y-[1px] hover:shadow-lg dark:border-gray-800">
+                <figure class="relative h-44 w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1551776235-dde6d4829808?q=80&w=2069&auto=format&fit=crop" alt="Hotel lobby" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                </figure>
+                <div class="grid gap-2 p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <header>
+                      <h3 class="text-base font-semibold leading-tight">Seaside Vista Hotel</h3>
+                      <p class="text-sm text-gray-600 dark:text-gray-300">Calangute, Goa</p>
+                    </header>
+                    <div class="flex items-center gap-0.5" aria-label="5 star rating">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Suite</span>
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Breakfast included</span>
+                  </div>
+                  <ul class="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300" aria-label="Amenities">
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM2 20h20v2H2z"/></svg> AC
+                    </li>
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14v2H5zm0 4h10v2H5zm0 4h14v2H5z"/></svg> WiFi
+                    </li>
+                    <li class="inline-flex items-center gap-1">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5Z M7 12h10v8H7z"/></svg> Gym
+                    </li>
+                  </ul>
+                  <div class="mt-1 flex items-end justify-between">
+                    <div>
+                      <div class="text-lg font-bold">₹6,250 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">/ night</span></div>
+                    </div>
+                    <div class="flex gap-2">
+                      <a href="#" class="rounded-xl border px-3 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">View Details</a>
+                      <button class="bookNow rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Duplicate the card structure to simulate a grid -->
+              <article class="group overflow-hidden rounded-2xl border shadow-sm transition duration-200 hover:-translate-y-[1px] hover:shadow-lg dark:border-gray-800">
+                <figure class="relative h-44 w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=2070&auto=format&fit=crop" alt="Hotel room" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                </figure>
+                <div class="grid gap-2 p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <header>
+                      <h3 class="text-base font-semibold leading-tight">Luxe Downtown Inn</h3>
+                      <p class="text-sm text-gray-600 dark:text-gray-300">Bandra, Mumbai</p>
+                    </header>
+                    <div class="flex items-center gap-0.5" aria-label="3 star rating">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4 opacity-30" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4 opacity-30" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Double</span>
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Sea View</span>
+                  </div>
+                  <ul class="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300" aria-label="Amenities">
+                    <li class="inline-flex items-center gap-1"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5Z M7 12h10v8H7z"/></svg> Gym</li>
+                    <li class="inline-flex items-center gap-1"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14v2H5zm0 4h10v2H5zm0 4h14v2H5z"/></svg> WiFi</li>
+                  </ul>
+                  <div class="mt-1 flex items-end justify-between">
+                    <div>
+                      <div class="text-lg font-bold">₹2,799 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">/ night</span></div>
+                    </div>
+                    <div class="flex gap-2">
+                      <a href="#" class="rounded-xl border px-3 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">View Details</a>
+                      <button class="bookNow rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Fourth card -->
+              <article class="group overflow-hidden rounded-2xl border shadow-sm transition duration-200 hover:-translate-y-[1px] hover:shadow-lg dark:border-gray-800">
+                <figure class="relative h-44 w-full overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1501117716987-c8e8d3f1d8be?q=80&w=2070&auto=format&fit=crop" alt="Resort pool" class="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                </figure>
+                <div class="grid gap-2 p-4">
+                  <div class="flex items-start justify-between gap-3">
+                    <header>
+                      <h3 class="text-base font-semibold leading-tight">Palm Grove Resort</h3>
+                      <p class="text-sm text-gray-600 dark:text-gray-300">Kovalam, Kerala</p>
+                    </header>
+                    <div class="flex items-center gap-0.5" aria-label="4 star rating">
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                      <svg class="size-4 opacity-30" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 2.9 6.7 7.1.6-5.3 4.6 1.6 7-6.3-3.8-6.3 3.8 1.6-7L2 9.3l7.1-.6L12 2z"/></svg>
+                    </div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Deluxe</span>
+                    <span class="rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800">Pool Access</span>
+                  </div>
+                  <ul class="mt-1 flex flex-wrap items-center gap-3 text-sm text-gray-600 dark:text-gray-300" aria-label="Amenities">
+                    <li class="inline-flex items-center gap-1"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v12H4zM2 20h20v2H2z"/></svg> AC</li>
+                    <li class="inline-flex items-center gap-1"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M5 8h14v2H5zm0 4h10v2H5zm0 4h14v2H5z"/></svg> WiFi</li>
+                    <li class="inline-flex items-center gap-1"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 1 5 5v3H7V7a5 5 0 0 1 5-5Z M7 12h10v8H7z"/></svg> Gym</li>
+                  </ul>
+                  <div class="mt-1 flex items-end justify-between">
+                    <div>
+                      <div class="text-lg font-bold">₹5,199 <span class="text-sm font-medium text-gray-600 dark:text-gray-300">/ night</span></div>
+                    </div>
+                    <div class="flex gap-2">
+                      <a href="#" class="rounded-xl border px-3 py-2 text-sm font-medium transition hover:bg-gray-50 dark:border-gray-700 dark:hover:bg-gray-800">View Details</a>
+                      <button class="bookNow rounded-xl bg-red-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-red-700">Book Now</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Pagination -->
+            <nav aria-label="Pagination" class="mt-6 flex items-center justify-center gap-1">
+              <button class="rounded-xl border px-3 py-2 text-sm dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800" aria-label="Previous page">Prev</button>
+              <button class="rounded-xl bg-gray-900 px-3 py-2 text-sm font-semibold text-white dark:bg-white dark:text-gray-900" aria-current="page">1</button>
+              <button class="rounded-xl border px-3 py-2 text-sm dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">2</button>
+              <button class="rounded-xl border px-3 py-2 text-sm dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">3</button>
+              <button class="rounded-xl border px-3 py-2 text-sm dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800" aria-label="Next page">Next</button>
+            </nav>
+          </section>
+        </div>
+      </section>
+
+      <!-- ============ FOOTER ============ -->
+      <footer id="about" class="mt-10 border-t py-10 text-sm dark:border-gray-800">
+        <div class="container mx-auto grid grid-cols-2 gap-8 px-4 md:grid-cols-4">
+          <section>
+            <h3 class="mb-3 text-base font-semibold">About Us</h3>
+            <p class="text-gray-600 dark:text-gray-300">
+              Dolpine's DEN is a demo UI inspired by top booking apps, built with semantic HTML and Tailwind CSS.
+            </p>
+          </section>
+          <section>
+            <h3 class="mb-3 text-base font-semibold">Support</h3>
+            <ul class="space-y-2">
+              <li><a class="hover:underline" href="#">Help Center</a></li>
+              <li><a class="hover:underline" href="#">Cancellation Options</a></li>
+              <li><a class="hover:underline" href="#">Safety Information</a></li>
+            </ul>
+          </section>
+          <section>
+            <h3 class="mb-3 text-base font-semibold">Legal</h3>
+            <ul class="space-y-2">
+              <li><a class="hover:underline" href="#">Privacy Policy</a></li>
+              <li><a class="hover:underline" href="#">Terms of Service</a></li>
+            </ul>
+          </section>
+          <section id="contact">
+            <h3 class="mb-3 text-base font-semibold">Follow</h3>
+            <div class="flex gap-3">
+              <a class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#" aria-label="Twitter">
+                <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M22 5.8c-.7.3-1.4.6-2.2.7.8-.5 1.3-1.2 1.6-2-.8.5-1.6.8-2.5 1A3.6 3.6 0 0 0 12 7.7a10.2 10.2 0 0 1-7.4-3.7 3.6 3.6 0 0 0 1.1 4.8c-.6 0-1.2-.2-1.7-.5 0 1.8 1.3 3.3 3 3.7-.6.2-1.1.2-1.7.1.5 1.6 2 2.7 3.8 2.8A7.2 7.2 0 0 1 2 17.5 10.1 10.1 0 0 0 7.6 19c6.8 0 10.6-5.7 10.6-10.6v-.5c.7-.5 1.3-1.1 1.8-1.8Z"/></svg>
+              </a>
+              <a class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#" aria-label="Instagram">
+                <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm5 5.7A4.3 4.3 0 1 0 16.3 12 4.3 4.3 0 0 0 12 7.7Zm6-1.2a1.1 1.1 0 1 0 1.1 1.1 1.1 1.1 0 0 0-1.1-1.1Z"/></svg>
+              </a>
+              <a class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800" href="#" aria-label="Facebook">
+                <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M13 10h2.5l.5-3H13V5.5c0-.9.3-1.5 1.5-1.5H16V1.1C15.3 1 14.5 1 13.8 1 11.7 1 10 2.5 10 5v2H7.5v3H10v9h3v-9Z"/></svg>
+              </a>
+            </div>
+          </section>
+        </div>
+        <div class="container mx-auto mt-8 px-4 text-center text-gray-600 dark:text-gray-300">
+          © <span id="year"></span> Dolpine's DEN. All rights reserved.
+        </div>
+      </footer>
+    </main>
+
+    <!-- ============ LOGIN/SIGNUP MODAL (STRUCTURE ONLY) ============ -->
+    <dialog id="authModal" class="m-auto w-[90%] max-w-md rounded-2xl p-0 backdrop:bg-black/40 open:animate-[fade_.15s_ease] dark:bg-gray-900 dark:text-white">
+      <form method="dialog" class="rounded-2xl border bg-white p-6 shadow-2xl dark:border-gray-800 dark:bg-gray-900">
+        <div class="mb-4 flex items-start justify-between">
+          <div>
+            <h3 id="authTitle" class="text-lg font-semibold">Welcome back</h3>
+            <p class="text-sm text-gray-600 dark:text-gray-300">Sign in to continue</p>
+          </div>
+          <button value="cancel" aria-label="Close modal" class="rounded-xl p-2 hover:bg-gray-100 dark:hover:bg-gray-800">
+            <svg class="size-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5l12.2 12.2-1.4 1.4L5 6.4z"/><path d="M18.6 5L6.4 17.2l-1.4-1.4L17.2 3.6z"/></svg>
+          </button>
+        </div>
+
+        <label class="mb-3 block">
+          <span class="mb-1 block text-sm font-medium">Email</span>
+          <input type="email" required class="w-full rounded-xl border border-gray-200 px-3 py-2 dark:border-gray-700 dark:bg-gray-800" placeholder="you@example.com" />
+        </label>
+        <label class="mb-4 block">
+          <span class="mb-1 block text-sm font-medium">Password</span>
+          <input type="password" required class="w-full rounded-xl border border-gray-200 px-3 py-2 dark:border-gray-700 dark:bg-gray-800" placeholder="••••••••" />
+        </label>
+
+        <div class="flex items-center justify-between">
+          <button class="rounded-xl bg-gray-900 px-4 py-2 font-semibold text-white dark:bg-white dark:text-gray-900">Continue</button>
+          <button value="cancel" class="rounded-xl border px-4 py-2 font-medium dark:border-gray-700">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- ============ TOAST ============ -->
+    <div id="toast" class="pointer-events-none fixed bottom-4 left-1/2 z-[60] hidden -translate-x-1/2">
+      <div class="rounded-xl bg-gray-900 px-4 py-3 text-white shadow-2xl dark:bg-white dark:text-gray-900">
+        Booking confirmed! Check your email for details.
+      </div>
+    </div>
+
+    <!-- ============ INTERACTIVITY (Vanilla JS, no external libs) ============ -->
+    <script>
+      // Helpers
+      const $ = (sel, ctx = document) => ctx.querySelector(sel);
+      const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+      // Current year
+      $('#year').textContent = new Date().getFullYear();
+
+      // Mobile menu
+      const hamburger = $('#hamburger');
+      const mobileMenu = $('#mobileMenu');
+      hamburger?.addEventListener('click', () => {
+        const expanded = hamburger.getAttribute('aria-expanded') === 'true';
+        hamburger.setAttribute('aria-expanded', String(!expanded));
+        mobileMenu.classList.toggle('hidden');
+      });
+
+      // Dark mode toggle (stores preference)
+      const root = document.documentElement;
+      const toggleTheme = () => {
+        root.classList.toggle('dark');
+        localStorage.setItem('theme', root.classList.contains('dark') ? 'dark' : 'light');
+      };
+      // initialize from storage/system
+      (function initTheme(){
+        const saved = localStorage.getItem('theme');
+        if (saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          root.classList.add('dark');
+        }
+      })();
+      $('#themeToggle')?.addEventListener('click', toggleTheme);
+      $('#themeToggleMobile')?.addEventListener('click', toggleTheme);
+
+      // Auth modal
+      const authModal = /** @type {HTMLDialogElement} */ ($('#authModal'));
+      function openAuth(kind = 'login'){
+        $('#authTitle').textContent = kind === 'signup' ? 'Create your account' : 'Welcome back';
+        authModal?.showModal();
+      }
+      $('#openLogin')?.addEventListener('click', () => openAuth('login'));
+      $('#openSignup')?.addEventListener('click', () => openAuth('signup'));
+      $('#openLoginMobile')?.addEventListener('click', () => { mobileMenu.classList.add('hidden'); openAuth('login'); });
+      $('#openSignupMobile')?.addEventListener('click', () => { mobileMenu.classList.add('hidden'); openAuth('signup'); });
+
+      // Filters: range outputs
+      const priceRange = $('#priceRange'), priceValue = $('#priceValue');
+      priceRange?.addEventListener('input', e => priceValue.textContent = `₹${e.target.value}`);
+
+      const mPriceRange = $('#mPriceRange'), mPriceValue = $('#mPriceValue');
+      mPriceRange?.addEventListener('input', e => mPriceValue.textContent = `₹${e.target.value}`);
+
+      // Filter drawer (mobile)
+      const drawer = $('#drawer');
+      $('#openFilters')?.addEventListener('click', () => drawer.classList.remove('hidden'));
+      $('#closeDrawer')?.addEventListener('click', () => drawer.classList.add('hidden'));
+      $('#applyDrawer')?.addEventListener('click', () => drawer.classList.add('hidden'));
+      $('#clearDrawerFilters')?.addEventListener('click', () => {
+        $$('input[type="checkbox"]', drawer).forEach(cb => cb.checked = false);
+      });
+
+      // Active chips logic: sync any checkbox with data-chip into #activeChips
+      function refreshChips(){
+        const chipsWrap = $('#activeChips');
+        const checked = $$('aside input[type="checkbox"]:checked,[id="drawer"] input[type="checkbox"]:checked');
+        chipsWrap.innerHTML = '';
+        const labels = new Set();
+        checked.forEach(cb => labels.add(cb.dataset.chip || cb.value));
+        if (priceRange) labels.add(`≤ ₹${priceRange.value}`);
+        if (labels.size === 0) { chipsWrap.classList.add('hidden'); return; }
+        chipsWrap.classList.remove('hidden');
+        labels.forEach(label => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-xs dark:border-gray-700';
+          chip.innerHTML = `<span>${label}</span><svg class="size-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6.4 5l12.2 12.2-1.4 1.4L5 6.4z"/><path d="M18.6 5L6.4 17.2l-1.4-1.4L17.2 3.6z"/></svg>`;
+          chip.addEventListener('click', () => {
+            // Remove matching checkbox if exists
+            $$('input[type="checkbox"]').forEach(cb => {
+              if ((cb.dataset.chip || cb.value) === label) cb.checked = false;
+            });
+            refreshChips();
+          });
+          chipsWrap.appendChild(chip);
+        });
+      }
+      $$('aside input[type="checkbox"]').forEach(cb => cb.addEventListener('change', refreshChips));
+      priceRange?.addEventListener('change', refreshChips);
+
+      // Clear all (desktop sidebar)
+      $('#clearFilters')?.addEventListener('click', () => {
+        $$('aside input[type="checkbox"]').forEach(cb => cb.checked = false);
+        refreshChips();
+      });
+
+      // Skeleton -> content swap (simulated)
+      const skeletonGrid = $('#skeletonGrid');
+      const hotelGrid = $('#hotelGrid');
+      // Create 4 skeletons
+      if (skeletonGrid) {
+        const tpl = $('#skeletonTpl').content;
+        for (let i = 0; i < 4; i++) skeletonGrid.appendChild(tpl.cloneNode(true));
+        // Swap after a brief timeout to demonstrate loader
+        setTimeout(() => {
+          skeletonGrid.classList.add('hidden');
+          hotelGrid.classList.remove('hidden');
+        }, 700);
+      }
+
+      // Toast on "Book Now"
+      const toast = $('#toast');
+      $$('.bookNow').forEach(btn => btn.addEventListener('click', () => {
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 1800);
+      }));
+
+      // Open desktop sidebar by default; shown already on lg
+      // Ensure sidebar present on initial load for lg screens
+      const sidebar = $('#sidebar');
+      if (window.innerWidth >= 1024) sidebar?.classList.remove('hidden');
+
+      // Basic “search” intercept to refresh chips and scroll
+      $('#searchForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        refreshChips();
+        document.getElementById('hotels').scrollIntoView({ behavior: 'smooth' });
+      });
+    </script>
+  </body>
+</html>
